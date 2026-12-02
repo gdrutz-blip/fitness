@@ -5,25 +5,27 @@ import { defaultPlan, sanitizePlan } from "../lib/plan";
 import { computeNext } from "../lib/data";
 import { ALL_EXERCISES } from "../lib/program";
 
-test("dumbbells cover 5–70 lb in 2.5 lb steps", () => {
-  assert.equal(DUMBBELL_WEIGHTS[0], 5);
+test("dumbbells match the PowerBlocks (no 12.5, 22.5, 32.5…)", () => {
+  assert.deepEqual(DUMBBELL_WEIGHTS.slice(0, 9), [5, 7.5, 10, 15, 17.5, 20, 25, 27.5, 30]);
   assert.equal(DUMBBELL_WEIGHTS.at(-1), 70);
-  assert.equal(DUMBBELL_WEIGHTS.length, 27);
-  assert.deepEqual(KETTLEBELL_WEIGHTS, [10, 15, 20, 25, 30, 35, 40]);
+  for (const bad of [12.5, 22.5, 32.5, 42.5, 52.5, 62.5]) assert.ok(!DUMBBELL_WEIGHTS.includes(bad));
+  assert.deepEqual(KETTLEBELL_WEIGHTS, [20, 25, 30, 35, 40]);
 });
 
 test("weights snap to equipment", () => {
   assert.equal(snapWeight(41, "dumbbell"), 40);
-  assert.equal(snapWeight(43.75, "dumbbell"), 42.5); // tie goes down
+  assert.equal(snapWeight(12.5, "dumbbell"), 10); // can't make 12.5; tie goes down
+  assert.equal(snapWeight(23, "dumbbell"), 25);
   assert.equal(snapWeight(90, "dumbbell"), 70);
   assert.equal(snapWeight(2, "dumbbell"), 5);
   assert.equal(snapWeight(27, "kettlebell"), 25);
+  assert.equal(snapWeight(10, "kettlebell"), 20);
   assert.equal(snapWeight(55, "kettlebell"), 40);
   assert.equal(snapWeight(null, "dumbbell"), null);
   assert.equal(snapWeight(0, "bodyweight"), null);
   assert.equal(snapWeight(20, "band"), null);
-  assert.equal(snapBand("heavy"), "Heavy");
-  assert.equal(snapBand("purple"), null);
+  assert.equal(snapBand("  red loop band "), "red loop band");
+  assert.equal(snapBand("   "), null);
 });
 
 const t = (day: string, minute: number, finished = true) => ({
@@ -56,7 +58,7 @@ test("sanitizePlan fills gaps and snaps Claude's numbers", () => {
   const safe = sanitizePlan(plan, base);
   assert.equal(Object.keys(safe.exercises).length, ALL_EXERCISES.length);
   assert.equal(safe.exercises.incline_db_press.weight, 45);
-  assert.equal(safe.exercises.band_face_pull.band, "Medium");
+  assert.equal(safe.exercises.band_face_pull.band, "medium");
   assert.equal(safe.exercises.band_face_pull.weight, null);
   assert.equal(safe.exercises.kb_swing.weight, 35);
   assert.equal(safe.exercises.farmers_walk.weight, 70);

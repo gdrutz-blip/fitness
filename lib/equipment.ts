@@ -7,23 +7,26 @@ function range(from: number, to: number, step: number): number[] {
   return out;
 }
 
-// PowerBlocks: 5–70 lb in 2.5 lb steps. Fixed dumbbells (10/20/30/40/50) are
-// already in this list. Weights are per dumbbell.
+// PowerBlocks: 5–70 lb. Every 5 lb, plus the x7.5 half-steps (7.5, 17.5, 27.5…).
+// They can't make 12.5, 22.5, 32.5 and so on. Fixed dumbbells (10/20/30/40/50)
+// are already in this list. Weights are per dumbbell.
 export const DUMBBELL_WEIGHTS = Array.from(
-  new Set([...range(5, 70, 2.5), 10, 20, 30, 40, 50]),
+  new Set([...range(5, 70, 2.5).filter((w) => w % 10 !== 2.5), 10, 20, 30, 40, 50]),
 ).sort((a, b) => a - b);
 
-// Adjustable kettlebell: 10–40 lb, assumed 5 lb steps.
-export const KETTLEBELL_WEIGHTS = range(10, 40, 5);
+// Adjustable kettlebell: 20–40 lb in 5 lb steps. 40 lb is the heaviest.
+export const KETTLEBELL_WEIGHTS = range(20, 40, 5);
 
-export const BAND_LEVELS = ["Light", "Medium", "Heavy", "X-Heavy"] as const;
+// Glen has many bands and cables of different resistances, so a band is free text
+// ("red band", "heavy cable"…). These are just suggestions in the app.
+export const BAND_SUGGESTIONS = ["Light", "Medium", "Heavy", "X-Heavy"];
 
 export const EQUIPMENT_DESCRIPTION = [
   "Adjustable bench (flat and incline)",
-  "PowerBlock adjustable dumbbells, 5–70 lb per hand in 2.5 lb steps",
+  `PowerBlock adjustable dumbbells, per hand: ${DUMBBELL_WEIGHTS.join(", ")} lb (they cannot make 12.5, 22.5, 32.5, 42.5, 52.5 or 62.5)`,
   "Fixed dumbbells: 10, 20, 30, 40, 50 lb",
-  "Adjustable kettlebell, 10–40 lb in 5 lb steps",
-  `Resistance bands: ${BAND_LEVELS.join(", ")}`,
+  "Adjustable kettlebell: 20, 25, 30, 35, 40 lb. 40 lb is the heaviest he owns.",
+  "Lots of resistance bands and cables of different strengths. Describe band changes in words (e.g. 'next heavier band').",
 ].join("\n");
 
 export function weightsFor(equipment: Equipment): number[] {
@@ -44,8 +47,8 @@ export function snapWeight(weight: number | null | undefined, equipment: Equipme
   return best;
 }
 
+/** Bands are free text; just tidy it up. */
 export function snapBand(band: string | null | undefined): string | null {
-  if (!band) return null;
-  const hit = BAND_LEVELS.find((b) => b.toLowerCase() === band.trim().toLowerCase());
-  return hit ?? null;
+  const t = (band ?? "").trim().slice(0, 40);
+  return t ? t : null;
 }

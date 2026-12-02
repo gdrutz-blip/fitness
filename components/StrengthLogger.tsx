@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BAND_LEVELS, weightsFor } from "@/lib/equipment";
+import { BAND_SUGGESTIONS, weightsFor } from "@/lib/equipment";
 import type { ExerciseTarget } from "@/lib/plan";
 import { DAYS, type DayKey, type Exercise, type StrengthDay } from "@/lib/program";
 import { api, finishSession, startSession } from "./session";
@@ -199,12 +199,14 @@ export default function StrengthLogger(props: {
                       <span className="who">{e.label}</span>
                       <span className="exname">{e.name}</span>
                       {e.equipment === "band" ? (
-                        <select aria-label="Band" value={en.band} onChange={(ev) => update(id, { band: ev.target.value })}>
-                          <option value="">Band</option>
-                          {BAND_LEVELS.map((b) => (
-                            <option key={b}>{b}</option>
-                          ))}
-                        </select>
+                        <input
+                          type="text"
+                          aria-label="Band or cable"
+                          list="band-suggestions"
+                          placeholder="Band"
+                          value={en.band}
+                          onChange={(ev) => update(id, { band: ev.target.value })}
+                        />
                       ) : (
                         <select aria-label="Weight (lb)" value={en.weight} onChange={(ev) => update(id, { weight: ev.target.value })}>
                           <option value="">{e.equipment === "bodyweight" ? "BW" : "lb"}</option>
@@ -246,6 +248,11 @@ export default function StrengthLogger(props: {
         </section>
       ))}
       {rounds === 0 && <p className="muted">No exercises.</p>}
+      <datalist id="band-suggestions">
+        {Array.from(new Set([...Object.values(entries).map((x) => x.band).filter(Boolean), ...BAND_SUGGESTIONS])).map((b) => (
+          <option key={b} value={b} />
+        ))}
+      </datalist>
       {error && <p className="error">{error}</p>}
 
       <div className="footer-bar">

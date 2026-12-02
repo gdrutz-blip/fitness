@@ -81,13 +81,15 @@ const ReviewSchema = z.object({
           .number()
           .nullable()
           .describe("Per-hand weight in lb, chosen from the equipment list. null for bands, or bodyweight-only."),
-        band: z.string().nullable().describe("Band level for band exercises (Light, Medium, Heavy, X-Heavy), else null."),
+        band: z.string().nullable().describe("Band or cable for band exercises, in Glen's words (keep what he logged unless changing it), else null."),
         sets: z.number().int(),
         rep_low: z.number().int().describe("0 for timed exercises."),
         rep_high: z.number().int().describe("0 for timed exercises."),
         seconds: z.number().int().nullable().describe("Duration per set for timed exercises, else null."),
         change: z.enum(["increase_weight", "increase_reps", "hold", "decrease", "deload", "new"]),
-        note: z.string().describe("Short reason, under 15 words."),
+        note: z
+          .string()
+          .describe("Short reason or cue, under 15 words. Include any tempo or pause instruction here."),
       }),
     )
     .describe("One entry for every exercise key in the program."),
@@ -99,7 +101,9 @@ ${ATHLETE_CONTEXT}
 
 How to coach:
 - Decide the progression yourself for each exercise. Use the logged weights and reps against the targets. A sensible default is double progression: when every set reaches the top of the rep range, add the smallest available weight step and reset toward the bottom of the range; otherwise keep the weight and aim for more reps. Use your judgement beyond that (for example, unilateral sides should usually move together, and small isolation lifts can progress by reps longer before adding weight).
-- Every weight must be one he owns: dumbbells 5–70 lb in 2.5 lb steps, kettlebell 10–40 lb in 5 lb steps. Never suggest a weight outside these.
+- Every weight must be one he owns (see the equipment list). Never suggest a weight outside it. Dumbbell steps are uneven (e.g. 10 → 15 → 17.5 → 20 → 25 → 27.5 → 30), so the next step up is sometimes 5 lb, not 2.5.
+- When an exercise is at the heaviest weight he owns (for example single-arm kettlebell swings at 40 lb), progress it another way: more reps, a slower tempo, a pause, or more sets. Say how in the note (e.g. "3 × 15, 2-second hold at the top").
+- For bands, keep the band he used unless he cleared the top of the range on every set; then suggest moving to a heavier band or cable in plain words.
 - Missing or partial data is not failure. If an exercise wasn't logged, hold it. Don't punish a short or skipped session.
 - If performance dropped across several lifts, or he has progressed for many weeks straight, consider a lighter week. Longevity first: prefer steady, sustainable progress and good joints over aggressive jumps.
 - Keep total session time realistic for a 45-minute early-morning window. Don't add exercises.
