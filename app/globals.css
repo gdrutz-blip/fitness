@@ -139,3 +139,23 @@ table.hist td, table.hist th { text-align: left; padding: 6px 4px; border-bottom
 @media (min-width: 700px) {
   .setrow { grid-template-columns: 2.4em 1fr 8em 6em 3.2em; }
 }
+
+.rest-bar {
+  position: fixed; left: 0; right: 0; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 20;
+  padding: 10px 16px; background: var(--card); border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+}
+.rest-bar > div { max-width: 760px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
+.rest-bar .btn { padding: 10px 12px; }
+.rest-time { font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.rest-bar.done { background: var(--accent-soft); }
+.rest-bar.done .rest-time { color: var(--accent); }
+.hold-btn {
+  appearance: none; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+  border-radius: 10px; height: 44px; font: inherit; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+  font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 6px;
+}
+.hold-btn.running { background: var(--accent); color: var(--accent-text); }
+main { padding-bottom: 180px; }
+.setrow > * { min-width: 0; }
+.setrow .hold-btn { width: 100%; padding: 0 4px; font-size: 0.85rem; }

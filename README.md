@@ -55,6 +55,8 @@ Open the same address on your computer for the bigger history view.
 
 - **Today** shows what's next in the rotation, with Claude's note at the top. Tap **Open workout**.
 - In a workout, check the weight, type the reps you did and tap **✓** after each set. Tap ✓ again to undo. Use **+ set** if you do an extra set.
+- When you've logged every exercise in a round, a **rest timer** starts (1:30 to begin with). Use −15 / +15 to change it; the app remembers your choice. It beeps and vibrates when rest is over.
+- Timed exercises like the farmer's walk have a **▶ 60s** button. Tap it, pick up the weights during the 3-second lead-in, and it beeps and vibrates at the end and fills in the time. Tap it again to stop early.
 - Tap **Finish workout** when you're done, even if you only did part of it. Tap **Mark as skipped** to skip a day on purpose.
 - Finishing the Interval ride starts Claude's review (about a minute). You'll land on the new **Plan**.
 - If you want to finish a rotation early, use **Finish this rotation early** at the bottom of Today.

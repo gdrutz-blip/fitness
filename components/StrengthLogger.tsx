@@ -5,6 +5,7 @@ import { BAND_SUGGESTIONS, weightsFor } from "@/lib/equipment";
 import type { ExerciseTarget } from "@/lib/plan";
 import { DAYS, type DayKey, type Exercise, type StrengthDay } from "@/lib/program";
 import { api, finishSession, startSession } from "./session";
+import { HoldTimer, RestTimer, getRestDefault, unlockAudio } from "./timers";
 
 interface SetRow {
   exercise_key: string;
@@ -53,6 +54,8 @@ export default function StrengthLogger(props: {
   const [sessionId, setSessionId] = useState(props.sessionId);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [restEndsAt, setRestEndsAt] = useState<number | null>(null);
+  const [restLabel, setRestLabel] = useState("Rest");
 
   const initial = useMemo(() => {
     const m: Record<string, Entry> = {};
@@ -107,7 +110,20 @@ export default function StrengthLogger(props: {
     return id;
   }
 
+  /** Start the rest timer once every exercise in this round of the superset is logged. */
+  function maybeRest(e: Exercise, n: number) {
+    const g = def.groups.find((x) => x.exercises.some((y) => y.key === e.key));
+    if (!g) return;
+    const inRound = g.exercises.filter((x) => entries[`${x.key}#${n}`]);
+    const done = inRound.every((x) => x.key === e.key || entries[`${x.key}#${n}`].saved);
+    if (!done) return;
+    const more = g.exercises.some((x) => entries[`${x.key}#${n + 1}`]);
+    setRestLabel(more ? `Rest before ${g.exercises.length > 1 ? "round" : "set"} ${n + 1}` : "Rest");
+    setRestEndsAt(Date.now() + getRestDefault() * 1000);
+  }
+
   async function save(e: Exercise, n: number) {
+    unlockAudio();
     const id = `${e.key}#${n}`;
     const entry = entries[id];
     setBusy(id);
@@ -128,6 +144,7 @@ export default function StrengthLogger(props: {
           seconds: e.unit === "seconds" ? entry.amount || null : null,
         });
         setEntries((p) => ({ ...p, [id]: { ...p[id], saved: true } }));
+        maybeRest(e, n);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -197,7 +214,14 @@ export default function StrengthLogger(props: {
                   return (
                     <div key={id} className={`setrow ${en.saved ? "saved" : ""}`}>
                       <span className="who">{e.label}</span>
-                      <span className="exname">{e.name}</span>
+                      {e.unit === "seconds" ? (
+                        <HoldTimer
+                          seconds={t?.seconds ?? e.repHigh}
+                          onDone={(s) => update(id, { amount: String(s) })}
+                        />
+                      ) : (
+                        <span className="exname">{e.name}</span>
+                      )}
                       {e.equipment === "band" ? (
                         <input
                           type="text"
@@ -254,6 +278,8 @@ export default function StrengthLogger(props: {
         ))}
       </datalist>
       {error && <p className="error">{error}</p>}
+
+      {restEndsAt != null && <RestTimer endsAt={restEndsAt} label={restLabel} onChange={setRestEndsAt} />}
 
       <div className="footer-bar">
         <div>
